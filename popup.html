@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compresso - AI Summarizer</title>
+
+  <style>
+    /* CSS Variables for Dark Theme */
+    :root {
+      --dark-bg: #111827;
+      --card-dark: #1F2937;
+      --accent: #6366F1;
+      --accent-light: #818CF8;
+      --text-primary: #f3f4f6; /* gray-100 */
+      --text-secondary: #9ca3af; /* gray-400 */
+      --border-color: #374151; /* gray-700 */
+      --select-bg: #374151;
+      --cyan: #22D3EE;
+      --violet: #A78BFA;
+    }
+
+    body {
+      /* --- ADJUSTED WIDTH HERE (Increased to 380px) --- */
+      width: 380px;
+      /* max-width: 100%; /* Keeping 100% constraint for safety */ 
+
+      background-color: var(--dark-bg);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      padding: 12px; /* p-3 */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      box-sizing: border-box;
+      overflow-y: hidden; /* Prevent body scroll in extension */
+    }
+
+    /* Header Styling */
+    .header {
+      text-align: center;
+      margin-bottom: 12px; /* mb-3 */
+    }
+
+    .header-icon-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px; /* space-x-2 */
+    }
+    
+    .header-title {
+      font-size: 20px; /* text-xl */
+      font-weight: 700;
+      /* Mimic Tailwind Gradient Text */
+      background: linear-gradient(to right, #818CF8, #22D3EE);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.025em; /* tracking-tight */
+    }
+
+    .header-subtitle {
+      font-size: 12px; /* text-xs */
+      color: var(--text-secondary);
+      margin-top: 4px; /* mt-1 */
+      letter-spacing: 0.05em; /* tracking-wider */
+    }
+
+    /* Card/Controls Styling */
+    .card {
+      background-color: var(--card-dark);
+      padding: 12px; /* p-3 */
+      border-radius: 12px; /* rounded-xl */
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-2xl */
+      border: 1px solid var(--border-color);
+    }
+    
+    .label {
+      font-size: 14px; /* text-sm */
+      font-weight: 500;
+      color: #d1d5db; /* gray-300 */
+      margin-bottom: 8px; /* mb-2 */
+      display: block;
+    }
+
+    /* Select Input Styling */
+    .select-wrapper {
+      position: relative;
+    }
+    
+    .select-wrapper select {
+      width: 100%;
+      appearance: none;
+      padding: 12px 40px 12px 12px; /* p-3, pr-10 */
+      background-color: var(--select-bg);
+      border: 1px solid var(--border-color);
+      color: #e5e7eb; /* gray-200 */
+      border-radius: 8px; /* rounded-lg */
+      font-size: 14px; /* text-sm */
+      outline: none;
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.06); /* shadow-inner */
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    
+    .select-wrapper select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--dark-bg), 0 0 0 4px var(--accent); /* Mimic ring-2 ring-offset-2 */
+    }
+    
+    .custom-arrow {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      padding-right: 8px;
+      pointer-events: none;
+      color: var(--text-secondary);
+    }
+
+    /* Summarize Button Styling */
+    .button-container {
+      margin-top: 16px; /* mt-4 */
+    }
+
+    .button-primary {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent);
+      color: white;
+      font-size: 14px; /* text-sm */
+      font-weight: 600;
+      padding: 12px 16px; /* py-3 */
+      border-radius: 8px; /* rounded-lg */
+      transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.3), 0 2px 4px -2px rgba(99, 102, 241, 0.3); /* shadow-lg shadow-indigo-500/30 */
+    }
+
+    .button-primary:hover {
+      background-color: var(--accent-light);
+      box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.5), 0 4px 6px -4px rgba(99, 102, 241, 0.5); /* hover:shadow-indigo-500/50 */
+    }
+
+    /* Output Area */
+    .output-area {
+      margin-top: 12px; /* mt-3 */
+    }
+    
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px; /* mb-2 */
+    }
+    
+    .output-label {
+      font-size: 12px; /* text-xs */
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Copy Button Styling */
+    .button-secondary {
+      display: flex;
+      align-items: center;
+      gap: 4px; /* space-x-1 */
+      padding: 6px 12px; /* px-3 py-1.5 */
+      background-color: var(--border-color);
+      color: #e5e7eb; /* gray-200 */
+      font-size: 12px; /* text-xs */
+      font-weight: 500;
+      border-radius: 8px; /* rounded-lg */
+      transition: background-color 0.2s, transform 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .button-secondary:hover:not(:disabled) {
+      background-color: #4b5563; /* gray-600 */
+    }
+
+    .button-secondary:disabled {
+      background-color: #1f2937; /* gray-800 */
+      color: #6b7280; /* gray-500 */
+      cursor: not-allowed;
+    }
+
+    /* Result Box Styling */
+    .result-box {
+      background-color: var(--dark-bg);
+      border: 1px solid var(--border-color);
+      padding: 12px; /* p-3 */
+      border-radius: 12px; /* rounded-xl */
+      box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.06); /* shadow-inner */
+      min-height: 120px;
+      overflow-y: auto;
+      max-height: 180px; /* Crucial for small extension size */
+    }
+
+    .result-box pre {
+      white-space: pre-wrap;
+      line-height: 1.625; /* leading-relaxed */
+      color: #d1d5db; /* gray-300 */
+      font-weight: 400;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .result-placeholder {
+      color: #6b7280; /* gray-500 */
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 16px; /* mt-4 */
+    }
+    
+    .footer p {
+      font-size: 10px; /* text-[10px] */
+      color: #6b7280; /* gray-500 */
+    }
+    
+    .footer a {
+      color: var(--cyan);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .footer a:hover {
+      color: var(--accent-light);
+    }
+
+    /* Status placeholders (Hidden in static version) */
+    #summarize-message, #copy-status {
+        display: none;
+    }
+
+    /* Gradient definition for SVG icon stroke */
+    #gradient-accent-dark {
+      stroke: url(#gradient-accent-dark-svg);
+    }
+
+    .loader{
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin{
+        0%{
+ transform:rotate(0deg);
+        }
+        100%{
+            transform:rotate(360deg);
+        }
+    }
+  </style>
+</head>
+
+<body>
+  
+  <!-- Header with Gradient Title -->
+  <div class="header">
+    <div class="header-icon-container">
+      <!-- Icon with vibrant gradient stroke -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="url(#gradient-accent-dark-svg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;">
+        <defs>
+          <linearGradient id="gradient-accent-dark-svg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:var(--violet);stop-opacity:1" />
+            <stop offset="100%" style="stop-color:var(--cyan);stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <path d="M4 12V2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+        <path d="M12 18h.01"/>
+        <path d="M12 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+      </svg>
+      <h1 class="header-title">Compresso</h1>
+    </div>
+    <p class="header-subtitle">AI-Powered Context Summarizer</p>
+  </div>
+
+  <!-- Controls Container -->
+  <div class="card">
+    <label for="summary-type" class="label">Summary Mode</label>
+    
+    <!-- Custom Styled Select Input -->
+    <div class="select-wrapper">
+      <select id="summary-type">
+        <option value="brief">📝 Brief (Key takeaways only)</option>
+        <option value="detailed">📖 Detailed (Comprehensive summary)</option>
+        <option value="bullets">🔹 Bullet Points (Actionable list)</option>
+      </select>
+      <!-- Custom Arrow for Select -->
+      <div class="custom-arrow">
+        <svg style="width: 16px; height: 16px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Primary Action Button -->
+    <div class="button-container">
+      <button class="button-primary" id="summarize">
+        <svg style="width: 16px; height: 16px; margin-right: 8px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span id="summarise-text">Summarize Now</span>
+      </button>
+    </div>
+    
+    <!-- Status message area (Hidden in static version) -->
+    <p id="summarize-message"></p>
+  </div>
+
+  <!-- Output & Actions Area -->
+  <div class="output-area">
+    <!-- Copy Button and Label -->
+    <div class="output-header">
+        <label class="output-label">Generated Summary</label>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <!-- Local status for copy action (Hidden in static version) -->
+            <span id="copy-status"></span>
+            
+            <button id="copy-btn" disabled class="button-secondary">
+                <svg style="width: 14px; height: 14px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2.203M18 10h.01M18 14h.01M18 18h.01" />
+                </svg>
+                <span>Copy</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Output Content -->
+    <div class="result-box">
+      <pre id="result">
+        <span class="result-placeholder">
+          Waiting for content. Select a mode and click 'Summarize Now' above.
+        </span>
+      </pre>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>
+        Built by <a href="https://anujpatel.tech" target="_blank">Anuj Patel</a>
+    </p>
+  </div>
+ 
+  <script src="popup.js"></script>
+</body>
+</html>

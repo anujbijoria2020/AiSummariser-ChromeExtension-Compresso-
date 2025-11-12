@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compresso — Options</title>
+    <style>
+      body {
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+        background: #0b1220;
+        color: #e6eef8;
+        padding: 18px;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 16px;
+        border-radius: 10px;
+        max-width: 520px;
+        margin: 12px auto;
+      }
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        color: #dbeafe;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: #9fb0d6;
+        margin-bottom: 6px;
+      }
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+        color: #e6eef8;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      button {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn-save {
+        background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        color: white;
+      }
+      .btn-clear {
+        background: #1f2937;
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      .hint {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #9fb0d6;
+      }
+      .status {
+        margin-top: 10px;
+        font-size: 13px;
+      }
+      .success {
+        color: #7ee787;
+      }
+      .error {
+        color: #ff9b9b;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toggle {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: #cfe7ff;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Compresso — Gemini API Key</h1>
+      <label for="apikey">Enter your Gemini API key</label>
+      <input
+        id="apikey"
+        type="password"
+        placeholder="Paste your GEMINI API key here"
+        autocomplete="off"
+      />
+      <div class="row actions" style="margin-top: 12px">
+        <button id="saveBtn" class="btn-save">Save</button>
+        <button id="clearBtn" class="btn-clear">Clear</button>
+        <button id="toggleBtn" class="toggle">Show</button>
+      </div>
+      <div class="hint">
+        The key is stored securely in chrome.storage.sync and used by the
+        extension to call the Gemini model.
+      </div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </div>
+    <script src="option.js"></script>
+  </body>
+</html>
